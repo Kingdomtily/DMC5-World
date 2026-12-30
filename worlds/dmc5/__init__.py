@@ -1,6 +1,7 @@
 from BaseClasses import Tutorial, MultiWorld, ItemClassification
 from worlds.AutoWorld import World, WebWorld
 from .items import item_lookup, all_items, chapter_items, DMC5Item, filler_item_weights, item_groups
+from .options import DMC5Options
 from .regions import create_regions, location_lookup, all_locations
 from .rules import set_rules
 from .names import items
@@ -13,8 +14,8 @@ class DMC5WebWorld(WebWorld):
 
 class DMC5World(World):
     game = "Devil May Cry 5"
-    # options_dataclass: DMC5Options
-    # options: DMC5Options
+    options_dataclass = DMC5Options
+    options: DMC5Options
     web = DMC5WebWorld()
     item_name_to_id = item_lookup
     location_name_to_id = location_lookup
@@ -30,6 +31,10 @@ class DMC5World(World):
         if item.useful:
             classification |= ItemClassification.useful
         return DMC5Item(name, classification, item.code, self.player)
+
+    def fill_slot_data(self):
+        # The client reads these when it connects
+        return self.options.as_dict("minimum_rank")
 
     def create_items(self):
         itempool = []
