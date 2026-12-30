@@ -34,7 +34,7 @@ class DMC5World(World):
 
     def fill_slot_data(self):
         # The client reads these when it connects
-        return self.options.as_dict("minimum_rank")
+        return self.options.as_dict("minimum_rank", "red_orb_multiplier")
 
     def create_items(self):
         itempool = []

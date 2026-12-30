@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from Options import Choice, PerGameCommonOptions
+from Options import Choice, PerGameCommonOptions, Range
 
 
 class MinimumRank(Choice):
@@ -17,6 +17,15 @@ class MinimumRank(Choice):
     default = 5
 
 
+class RedOrbMultiplier(Range):
+    """How many red orbs you get, in percent. 100 is the normal amount, 250 is two and a half times as much."""
+    display_name = "Red Orb Multiplier"
+    range_start = 100
+    range_end = 1000
+    default = 100
+
+
 @dataclass
 class DMC5Options(PerGameCommonOptions):
     minimum_rank: MinimumRank
+    red_orb_multiplier: RedOrbMultiplier
