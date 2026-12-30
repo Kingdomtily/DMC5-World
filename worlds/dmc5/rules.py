@@ -28,6 +28,14 @@ def can_access_vergil(state: "CollectionState", player: int):
     return state.has_group("Vergil Chapters", player)
 
 
+def set_extra_rules(world: "DMC5World"):
+    for name, check in world.get_enabled_checks().items():
+        location = world.get_location(name)
+        if check.region == "Menu":
+            # Many kills take a lot of time, so nothing that opens up more of the game is put there
+            location.item_rule = lambda item: not item.advancement
+
+
 def set_rules(world: "DMC5World"):
     # Goal Completion
     player = world.player
@@ -48,3 +56,4 @@ def set_rules(world: "DMC5World"):
     if False:  # self.options.mode in [GameMode.option_vergil, GameMode.option_all]:
         set_rule(world.get_location(locations.chapter19v), lambda state: state.has_group_unique("Vergil Chapters",
                                                                                                world.player, 19))
+    set_extra_rules(world)

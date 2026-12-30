@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from Options import Choice, PerGameCommonOptions, Range
+from Options import Choice, PerGameCommonOptions, Range, Toggle
 
 
 class MinimumRank(Choice):
@@ -25,7 +25,13 @@ class RedOrbMultiplier(Range):
     default = 100
 
 
+class EnemyKillChecks(Toggle):
+    """Defeating 25, 50, 100, 150, 200, 300, 400, 500, 750 and 1000 enemies in total sends a check each."""
+    display_name = "Enemy Kill Checks"
+
+
 @dataclass
 class DMC5Options(PerGameCommonOptions):
     minimum_rank: MinimumRank
     red_orb_multiplier: RedOrbMultiplier
+    enemy_kill_checks: EnemyKillChecks

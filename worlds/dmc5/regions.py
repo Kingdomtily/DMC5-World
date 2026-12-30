@@ -2,6 +2,7 @@ from BaseClasses import Region, Location, ItemClassification
 from typing import Optional, NamedTuple, Dict, Tuple, Callable, TYPE_CHECKING
 from .names import locations, regions, items
 from .items import DMC5Item
+from .checks import extra_checks
 from worlds.generic.Rules import set_rule
 
 if TYPE_CHECKING:
@@ -137,8 +138,10 @@ all_regions: Dict[str, RegionData] = {
 all_locations: Dict[str, LocationData] = {loc_name: location for region_name, region in all_regions.items()
                                           for loc_name, location in region.locations.items()}
 
-location_lookup: Dict[str, int] = {loc_name: location.code
-                                   for loc_name, location in all_locations.items() if location.code}
+location_lookup: Dict[str, int] = {
+    **{loc_name: location.code for loc_name, location in all_locations.items() if location.code},
+    **{loc_name: check.code for loc_name, check in extra_checks.items()},
+}
 
 
 def create_regions(world: "DMC5World"):
@@ -163,5 +166,10 @@ def create_regions(world: "DMC5World"):
         if region.required_item:
             set_rule(entrance, lambda state, item=region.required_item: state.has(item, world.player))
         my_regions.append(new_region)
+
+    for loc_name, check in world.get_enabled_checks().items():
+        region = next(r for r in my_regions if r.name == check.region
+                      or any(location.name == check.region for location in r.locations))
+        region.add_locations({loc_name: check.code}, DMC5Location)
 
     world.multiworld.regions.extend(my_regions)

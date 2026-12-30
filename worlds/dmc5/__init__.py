@@ -1,6 +1,7 @@
 from BaseClasses import Tutorial, MultiWorld, ItemClassification
 from worlds.AutoWorld import World, WebWorld
 from .items import item_lookup, all_items, chapter_items, DMC5Item, filler_item_weights, item_groups
+from .checks import kill_checks
 from .options import DMC5Options
 from .regions import create_regions, location_lookup, all_locations
 from .rules import set_rules
@@ -32,9 +33,18 @@ class DMC5World(World):
             classification |= ItemClassification.useful
         return DMC5Item(name, classification, item.code, self.player)
 
+    def get_enabled_checks(self):
+        checks = {}
+        if self.options.enemy_kill_checks:
+            checks.update(kill_checks)
+        return checks
+
+    def get_filler_item_name(self):
+        return self.random.choices(list(filler_item_weights.keys()), list(filler_item_weights.values()))[0]
+
     def fill_slot_data(self):
         # The client reads these when it connects
-        return self.options.as_dict("minimum_rank", "red_orb_multiplier")
+        return self.options.as_dict("minimum_rank", "red_orb_multiplier", "enemy_kill_checks")
 
     def create_items(self):
         itempool = []
