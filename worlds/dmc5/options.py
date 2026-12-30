@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from Options import Choice, PerGameCommonOptions, Range, Toggle
+from Options import Choice, DefaultOnToggle, PerGameCommonOptions, Range, Toggle
 
 
 class MinimumRank(Choice):
@@ -30,8 +30,14 @@ class EnemyKillChecks(Toggle):
     display_name = "Enemy Kill Checks"
 
 
+class DanteWeaponChecks(DefaultOnToggle):
+    """Clearing the mission where Dante earns a weapon sends a check. The weapon itself is an item."""
+    display_name = "Dante Weapon Checks"
+
+
 @dataclass
 class DMC5Options(PerGameCommonOptions):
     minimum_rank: MinimumRank
     red_orb_multiplier: RedOrbMultiplier
     enemy_kill_checks: EnemyKillChecks
+    dante_weapon_checks: DanteWeaponChecks

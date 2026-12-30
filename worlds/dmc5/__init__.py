@@ -1,7 +1,7 @@
 from BaseClasses import Tutorial, MultiWorld, ItemClassification
 from worlds.AutoWorld import World, WebWorld
 from .items import item_lookup, all_items, chapter_items, DMC5Item, filler_item_weights, item_groups
-from .checks import kill_checks
+from .checks import kill_checks, weapon_checks
 from .options import DMC5Options
 from .regions import create_regions, location_lookup, all_locations
 from .rules import set_rules
@@ -37,6 +37,8 @@ class DMC5World(World):
         checks = {}
         if self.options.enemy_kill_checks:
             checks.update(kill_checks)
+        if self.options.dante_weapon_checks:
+            checks.update(weapon_checks)
         return checks
 
     def get_filler_item_name(self):
@@ -44,7 +46,7 @@ class DMC5World(World):
 
     def fill_slot_data(self):
         # The client reads these when it connects
-        return self.options.as_dict("minimum_rank", "red_orb_multiplier", "enemy_kill_checks")
+        return self.options.as_dict("minimum_rank", "red_orb_multiplier", "enemy_kill_checks", "dante_weapon_checks")
 
     def create_items(self):
         itempool = []
@@ -57,6 +59,8 @@ class DMC5World(World):
             itempool.extend(self.create_item(name) for name in chapter_items if name != first_chapter and
                             (name not in all_locations or not all_locations[name].event_item))
             self.multiworld.push_precollected(self.create_item(first_chapter))
+        # These items go in the pool once for each check they were taken from
+        itempool.extend(self.create_item(check.item) for check in self.get_enabled_checks().values() if check.item)
         filler_items = len(list(self.multiworld.get_unfilled_locations(self.player))) - len(itempool)
         itempool.extend(self.create_item(name) for name in self.random.choices(list(filler_item_weights.keys()),
                                                                                list(filler_item_weights.values()),

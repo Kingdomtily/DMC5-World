@@ -173,6 +173,7 @@ all_items: dict[str, ItemData] = {
     **chapter_items,
     **vergil_chapter_items,
     **nero_upgrades,
+    **dante_weapons,
     **misc_items,
 }
 
