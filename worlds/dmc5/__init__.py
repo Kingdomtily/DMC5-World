@@ -56,7 +56,7 @@ class DMC5World(World):
         # The client reads these when it connects
         return self.options.as_dict("m20_unlock", "missions_required", "payments_required", "minimum_rank",
                                     "red_orb_multiplier", "enemy_kill_checks", "ability_checks",
-                                    "ex_provocation_checks", "dante_weapon_checks", "orb_checks")
+                                    "ex_provocation_checks", "dante_weapon_checks", "nero_devil_items", "orb_checks")
 
     def create_payments(self, itempool):
         """Add the payments to the pool, and make room for them if there isn't enough"""
@@ -94,6 +94,8 @@ class DMC5World(World):
         itempool.extend(self.create_item(check.item) for check in self.get_enabled_checks().values() if check.item)
         if self.options.orb_checks:
             itempool.extend(self.create_item(name) for name, amount in orb_items.items() for _ in range(amount))
+        if self.options.nero_devil_items:
+            itempool += [self.create_item(items.nero_devil_trigger), self.create_item(items.nero_devil_bringer)]
         if self.options.m20_unlock == "payments":
             self.create_payments(itempool)
         filler_items = len(list(self.multiworld.get_unfilled_locations(self.player))) - len(itempool)

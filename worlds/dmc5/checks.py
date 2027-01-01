@@ -61,7 +61,7 @@ weapon_needed = {
 
 ex_provocations = {items.nero_ex_provocation, items.dante_ex_provocation, items.v_ex_provocation}
 # Story abilities that are never sold
-not_sold = {items.nero_devil_trigger}
+not_sold = {items.nero_devil_trigger, items.nero_devil_bringer}
 
 
 def _ability_checks() -> dict[str, CheckData]:

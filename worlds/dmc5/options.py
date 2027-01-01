@@ -45,6 +45,12 @@ class DanteWeaponChecks(DefaultOnToggle):
     display_name = "Dante Weapon Checks"
 
 
+class NeroDevilItems(DefaultOnToggle):
+    """Nero's Devil Trigger and his Devil Bringer are items. Otherwise he only gets them by clearing M20, like normal.
+    In M20 itself he always has both, because the story gives them to him there."""
+    display_name = "Nero Devil Trigger and Devil Bringer"
+
+
 class OrbChecks(DefaultOnToggle):
     """Each blue and purple orb you buy, and each fragment you find in a mission, sends a check.
     Your health and Devil Trigger only grow from the orbs you receive as items."""
@@ -99,4 +105,5 @@ class DMC5Options(PerGameCommonOptions):
     ability_checks: AbilityChecks
     ex_provocation_checks: ExProvocationChecks
     dante_weapon_checks: DanteWeaponChecks
+    nero_devil_items: NeroDevilItems
     orb_checks: OrbChecks

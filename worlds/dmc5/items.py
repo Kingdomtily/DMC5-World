@@ -62,6 +62,7 @@ vergil_chapter_items: dict[str, ItemData] = {
 }
 
 nero_upgrades: dict[str, ItemData] = {
+    items.nero_devil_bringer: ItemData(99, False, True),
     items.nero_devil_trigger: ItemData(100, False, True),
     items.nero_speed: ItemData(101, False, True),
     items.nero_enemy_step: ItemData(102, False, True),
