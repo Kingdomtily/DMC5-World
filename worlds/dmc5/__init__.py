@@ -1,7 +1,7 @@
 from BaseClasses import Tutorial, MultiWorld, ItemClassification
 from worlds.AutoWorld import World, WebWorld
 from .items import item_lookup, all_items, chapter_items, DMC5Item, filler_item_weights, item_groups
-from .checks import ability_checks, ex_provocations, kill_checks, weapon_checks
+from .checks import ability_checks, ex_provocations, kill_checks, orb_checks, orb_items, weapon_checks
 from .options import DMC5Options
 from .regions import create_regions, location_lookup, all_locations
 from .rules import set_rules
@@ -42,6 +42,8 @@ class DMC5World(World):
                            if self.options.ex_provocation_checks or check.item not in ex_provocations})
         if self.options.dante_weapon_checks:
             checks.update(weapon_checks)
+        if self.options.orb_checks:
+            checks.update(orb_checks)
         return checks
 
     def get_filler_item_name(self):
@@ -50,7 +52,7 @@ class DMC5World(World):
     def fill_slot_data(self):
         # The client reads these when it connects
         return self.options.as_dict("minimum_rank", "red_orb_multiplier", "enemy_kill_checks", "ability_checks",
-                                    "ex_provocation_checks", "dante_weapon_checks")
+                                    "ex_provocation_checks", "dante_weapon_checks", "orb_checks")
 
     def create_items(self):
         itempool = []
@@ -65,6 +67,8 @@ class DMC5World(World):
             self.multiworld.push_precollected(self.create_item(first_chapter))
         # These items go in the pool once for each check they were taken from
         itempool.extend(self.create_item(check.item) for check in self.get_enabled_checks().values() if check.item)
+        if self.options.orb_checks:
+            itempool.extend(self.create_item(name) for name, amount in orb_items.items() for _ in range(amount))
         filler_items = len(list(self.multiworld.get_unfilled_locations(self.player))) - len(itempool)
         itempool.extend(self.create_item(name) for name in self.random.choices(list(filler_item_weights.keys()),
                                                                                list(filler_item_weights.values()),

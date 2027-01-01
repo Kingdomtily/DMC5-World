@@ -4,6 +4,8 @@ The client works out the same location IDs from the game's own numbers:
   enemy kills    5000 + the number of kills
   ability        1000 + the game's skill number (app.menu.Skill)
   Dante weapon   the item ID of the weapon + 1000
+  fragment       3000 (blue) or 4000 (purple) + 10 * mission + 1, 2, 3...
+  shop orb       3900 (blue) or 4900 (purple) + 1, 2, 3...
 """
 from typing import Callable, NamedTuple, Optional
 
@@ -91,4 +93,41 @@ weapon_missions = {
 weapon_checks = {f"{mission} - {weapon}": CheckData(code + weapon_offset, weapon, mission)
                  for weapon, (mission, code) in weapon_missions.items()}
 
-extra_checks = {**kill_checks, **ability_checks, **weapon_checks}
+# Mission number -> (clear location, blue fragments, purple fragments). Secret mission rewards are counted.
+fragments = {
+    1: (locations.chapter1, 1, 0), 2: (locations.chapter2, 3, 0), 3: (locations.chapter3, 3, 0),
+    4: (locations.chapter4, 3, 1), 5: (locations.chapter5, 2, 1), 8: (locations.chapter8, 3, 0),
+    9: (locations.chapter9, 3, 1), 10: (locations.chapter10, 2, 1), 11: (locations.chapter11, 2, 1),
+    12: (locations.chapter12, 2, 1), 14: (locations.chapter14, 2, 1), 15: (locations.chapter15, 3, 0),
+    16: (locations.chapter16, 2, 1), 18: (locations.chapter18, 1, 0),
+}
+shop_blue_orbs = 6
+shop_purple_orbs = 5
+
+
+def _orb_checks() -> dict[str, CheckData]:
+    checks = {}
+    for mission, (clear, blue, purple) in fragments.items():
+        for colour, base, amount in (("Blue", 3000, blue), ("Purple", 4000, purple)):
+            for number in range(1, amount + 1):
+                # The secret mission in M16 can only be done with Dr. Faust
+                needs_faust = mission == 16 and colour == "Blue" and number == amount
+                checks[f"{clear} - {colour} Orb Fragment {number}"] = CheckData(
+                    base + mission * 10 + number, None, clear, None, items.dr_faust if needs_faust else None)
+    for number in range(1, shop_blue_orbs + 1):
+        checks[f"Shop: Blue Orb {number}"] = CheckData(3900 + number, None, "Menu")
+    for number in range(1, shop_purple_orbs + 1):
+        checks[f"Shop: Purple Orb {number}"] = CheckData(4900 + number, None, "Menu")
+    return checks
+
+
+orb_checks = _orb_checks()
+# Fragments stay fragments: four received ones work as one orb
+orb_items = {
+    items.blue_orb: shop_blue_orbs,
+    items.purple_orb: shop_purple_orbs,
+    items.blue_orb_shard: sum(blue for _, blue, _ in fragments.values()),
+    items.purple_orb_shard: sum(purple for _, _, purple in fragments.values()),
+}
+
+extra_checks = {**kill_checks, **ability_checks, **weapon_checks, **orb_checks}

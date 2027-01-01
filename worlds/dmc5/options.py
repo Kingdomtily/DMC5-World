@@ -45,6 +45,12 @@ class DanteWeaponChecks(DefaultOnToggle):
     display_name = "Dante Weapon Checks"
 
 
+class OrbChecks(DefaultOnToggle):
+    """Each blue and purple orb you buy, and each fragment you find in a mission, sends a check.
+    Your health and Devil Trigger only grow from the orbs you receive as items."""
+    display_name = "Blue and Purple Orb Checks"
+
+
 @dataclass
 class DMC5Options(PerGameCommonOptions):
     minimum_rank: MinimumRank
@@ -53,3 +59,4 @@ class DMC5Options(PerGameCommonOptions):
     ability_checks: AbilityChecks
     ex_provocation_checks: ExProvocationChecks
     dante_weapon_checks: DanteWeaponChecks
+    orb_checks: OrbChecks
