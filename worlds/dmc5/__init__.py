@@ -1,7 +1,8 @@
 from BaseClasses import Tutorial, MultiWorld, ItemClassification
 from worlds.AutoWorld import World, WebWorld
 from .items import item_lookup, all_items, chapter_items, DMC5Item, filler_item_weights, item_groups
-from .checks import ability_checks, ex_provocations, kill_checks, orb_checks, orb_items, weapon_checks
+from .checks import (ability_checks, can_hold_payment, ex_provocations, kill_checks, orb_checks, orb_items,
+                     weapon_checks)
 from .options import DMC5Options
 from .regions import create_regions, location_lookup, all_locations
 from .rules import set_rules
@@ -31,6 +32,8 @@ class DMC5World(World):
             classification |= ItemClassification.progression
         if item.useful:
             classification |= ItemClassification.useful
+        if name == items.child_support:
+            classification = ItemClassification.progression_skip_balancing
         return DMC5Item(name, classification, item.code, self.player)
 
     def get_enabled_checks(self):
@@ -51,8 +54,30 @@ class DMC5World(World):
 
     def fill_slot_data(self):
         # The client reads these when it connects
-        return self.options.as_dict("missions_required", "minimum_rank", "red_orb_multiplier", "enemy_kill_checks",
-                                    "ability_checks", "ex_provocation_checks", "dante_weapon_checks", "orb_checks")
+        return self.options.as_dict("m20_unlock", "missions_required", "payments_required", "minimum_rank",
+                                    "red_orb_multiplier", "enemy_kill_checks", "ability_checks",
+                                    "ex_provocation_checks", "dante_weapon_checks", "orb_checks")
+
+    def create_payments(self, itempool):
+        """Add the payments to the pool, and make room for them if there isn't enough"""
+        required = self.options.payments_required.value
+        amount = max(required, self.options.payments_in_pool.value)
+        locations = self.multiworld.get_unfilled_locations(self.player)
+        free = len(locations) - len(itempool)
+        # Shards leave in groups of four, so that the rest still makes whole orbs
+        shards = [item for item in itempool if item.name == items.blue_orb_shard]
+        while free < amount and len(shards) >= 4:
+            for _ in range(4):
+                itempool.remove(shards.pop())
+            free += 4
+        # Some checks can't hold a payment, and the missions and weapons need places too
+        blocked = sum(not can_hold_payment(check) for check in self.get_enabled_checks().values())
+        places = len(locations) - blocked - sum(item.advancement for item in itempool)
+        amount = min(amount, free, places)
+        if amount < required:
+            raise OptionError(f"Devil May Cry 5 ({self.player_name}): only {max(amount, 0)} payments fit, but "
+                              f"payments_required is {required}. Ask for fewer, or turn on more checks.")
+        itempool.extend(self.create_item(items.child_support) for _ in range(amount))
 
     def create_items(self):
         itempool = []
@@ -69,6 +94,8 @@ class DMC5World(World):
         itempool.extend(self.create_item(check.item) for check in self.get_enabled_checks().values() if check.item)
         if self.options.orb_checks:
             itempool.extend(self.create_item(name) for name, amount in orb_items.items() for _ in range(amount))
+        if self.options.m20_unlock == "payments":
+            self.create_payments(itempool)
         filler_items = len(list(self.multiworld.get_unfilled_locations(self.player))) - len(itempool)
         itempool.extend(self.create_item(name) for name in self.random.choices(list(filler_item_weights.keys()),
                                                                                list(filler_item_weights.values()),

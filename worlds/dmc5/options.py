@@ -51,6 +51,16 @@ class OrbChecks(DefaultOnToggle):
     display_name = "Blue and Purple Orb Checks"
 
 
+class M20Unlock(Choice):
+    """What opens M20. Clearing M20 wins the game.
+    Missions: clear enough other missions. See Missions Required.
+    Payments: find enough of Vergil's Child Support Payments, which are items. See Payments Required."""
+    display_name = "M20 Unlock"
+    option_missions = 0
+    option_payments = 1
+    default = 0
+
+
 class MissionsRequired(Range):
     """How many of the 20 other missions (the Prologue and M1 to M19) you have to clear before M20 opens.
     Clearing M20 wins the game. A clear counts at any rank, even below the Minimum Rank."""
@@ -60,9 +70,29 @@ class MissionsRequired(Range):
     default = 20
 
 
+class PaymentsRequired(Range):
+    """How many of Vergil's Child Support Payments open M20. Only used when M20 Unlock is set to payments."""
+    display_name = "Payments Required"
+    range_start = 1
+    range_end = 30
+    default = 10
+
+
+class PaymentsInPool(Range):
+    """How many payments exist. There are always at least as many as Payments Required.
+    They take the place of red orbs first. If that isn't enough, some Blue Orb Shards make room too."""
+    display_name = "Payments in Pool"
+    range_start = 1
+    range_end = 40
+    default = 15
+
+
 @dataclass
 class DMC5Options(PerGameCommonOptions):
+    m20_unlock: M20Unlock
     missions_required: MissionsRequired
+    payments_required: PaymentsRequired
+    payments_in_pool: PaymentsInPool
     minimum_rank: MinimumRank
     red_orb_multiplier: RedOrbMultiplier
     enemy_kill_checks: EnemyKillChecks

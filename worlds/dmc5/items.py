@@ -189,6 +189,7 @@ misc_items: dict[str, ItemData] = {
     items.blue_orb_shard: ItemData(804, False, True),
     items.blue_orb: ItemData(805, False, True),
     items.nidhogg_hatchling: ItemData(806, True, False),
+    items.child_support: ItemData(807, True, False),
 }
 
 filler_item_weights: dict[str, int] = {

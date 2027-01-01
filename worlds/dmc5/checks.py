@@ -130,4 +130,12 @@ orb_items = {
     items.purple_orb_shard: sum(purple for _, _, purple in fragments.values()),
 }
 
+
+def can_hold_payment(check: CheckData) -> bool:
+    """M20 should never have to wait for a payment behind a very long grind."""
+    if check.item in ex_provocations:
+        return False
+    return not kill_offset + 300 < check.code <= kill_offset + 1000
+
+
 extra_checks = {**kill_checks, **ability_checks, **weapon_checks, **orb_checks}

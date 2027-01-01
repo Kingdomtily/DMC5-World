@@ -29,6 +29,7 @@ def can_access_vergil(state: "CollectionState", player: int):
 
 
 def set_extra_rules(world: "DMC5World"):
+    from .checks import can_hold_payment  # checks.py imports this file, so this can't be at the top
     player = world.player
     for name, check in world.get_enabled_checks().items():
         location = world.get_location(name)
@@ -40,7 +41,9 @@ def set_extra_rules(world: "DMC5World"):
             add_rule(location, lambda state, weapon=weapon: state.has(weapon, player))
         if check.region == "Menu":
             # Kills and shop checks take a lot of time, so nothing that opens up more of the game is put there
-            location.item_rule = lambda item: not item.advancement
+            # Payments are the exception, because there may be too many for the missions alone
+            payment = items.child_support if can_hold_payment(check) else None
+            location.item_rule = lambda item, payment=payment: not item.advancement or item.name == payment
 
 
 def set_rules(world: "DMC5World"):
@@ -58,9 +61,13 @@ def set_rules(world: "DMC5World"):
                                                                                            "Victory against Dante"],
                                                                                           world.player)
     if True:  # self.options.mode in [GameMode.option_classic, GameMode.option_all]:
-        # Having a mission means you can clear it
-        set_rule(world.get_location(locations.chapter20),
-                 lambda state: state.has_group_unique("Chapters", player, world.options.missions_required.value))
+        if world.options.m20_unlock == "payments":
+            set_rule(world.get_location(locations.chapter20),
+                     lambda state: state.has(items.child_support, player, world.options.payments_required.value))
+        else:
+            # Having a mission means you can clear it
+            set_rule(world.get_location(locations.chapter20),
+                     lambda state: state.has_group_unique("Chapters", player, world.options.missions_required.value))
     if False:  # self.options.mode in [GameMode.option_vergil, GameMode.option_all]:
         set_rule(world.get_location(locations.chapter19v), lambda state: state.has_group_unique("Vergil Chapters",
                                                                                                world.player, 19))

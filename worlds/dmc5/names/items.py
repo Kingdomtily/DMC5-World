@@ -6,6 +6,7 @@ purple_orb = "Purple Orb"
 blue_orb_shard = "Blue Orb Shard"
 blue_orb = "Blue Orb"
 nidhogg_hatchling = "Nidhogg Hatchling"
+child_support = "Vergil's Child Support Payment"
 
 # Split chapter items
 chapter7 = "M7: United Front (Nero/V)"
