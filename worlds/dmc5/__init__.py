@@ -51,8 +51,8 @@ class DMC5World(World):
 
     def fill_slot_data(self):
         # The client reads these when it connects
-        return self.options.as_dict("minimum_rank", "red_orb_multiplier", "enemy_kill_checks", "ability_checks",
-                                    "ex_provocation_checks", "dante_weapon_checks", "orb_checks")
+        return self.options.as_dict("missions_required", "minimum_rank", "red_orb_multiplier", "enemy_kill_checks",
+                                    "ability_checks", "ex_provocation_checks", "dante_weapon_checks", "orb_checks")
 
     def create_items(self):
         itempool = []

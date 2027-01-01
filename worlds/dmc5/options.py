@@ -51,8 +51,18 @@ class OrbChecks(DefaultOnToggle):
     display_name = "Blue and Purple Orb Checks"
 
 
+class MissionsRequired(Range):
+    """How many of the 20 other missions (the Prologue and M1 to M19) you have to clear before M20 opens.
+    Clearing M20 wins the game. A clear counts at any rank, even below the Minimum Rank."""
+    display_name = "Missions Required"
+    range_start = 1
+    range_end = 20
+    default = 20
+
+
 @dataclass
 class DMC5Options(PerGameCommonOptions):
+    missions_required: MissionsRequired
     minimum_rank: MinimumRank
     red_orb_multiplier: RedOrbMultiplier
     enemy_kill_checks: EnemyKillChecks

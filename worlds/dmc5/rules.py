@@ -58,8 +58,9 @@ def set_rules(world: "DMC5World"):
                                                                                            "Victory against Dante"],
                                                                                           world.player)
     if True:  # self.options.mode in [GameMode.option_classic, GameMode.option_all]:
-        set_rule(world.get_location(locations.chapter20), lambda state: state.has_group_unique("Chapters", world.player,
-                                                                                               20))
+        # Having a mission means you can clear it
+        set_rule(world.get_location(locations.chapter20),
+                 lambda state: state.has_group_unique("Chapters", player, world.options.missions_required.value))
     if False:  # self.options.mode in [GameMode.option_vergil, GameMode.option_all]:
         set_rule(world.get_location(locations.chapter19v), lambda state: state.has_group_unique("Vergil Chapters",
                                                                                                world.player, 19))
