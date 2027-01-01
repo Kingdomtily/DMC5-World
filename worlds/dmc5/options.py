@@ -51,6 +51,17 @@ class NeroDevilItems(DefaultOnToggle):
     display_name = "Nero Devil Trigger and Devil Bringer"
 
 
+class SecretMissionChecks(DefaultOnToggle):
+    """Clearing each of the 12 secret missions is a check."""
+    display_name = "Secret Mission Checks"
+
+
+class BossChecks(DefaultOnToggle):
+    """Defeating each boss is a check, whatever your rank. The Goliath, Cavaliere Angelo and Artemis rematches
+    in M14 count separately."""
+    display_name = "Boss Checks"
+
+
 class OrbChecks(DefaultOnToggle):
     """Each blue and purple orb you buy, and each fragment you find in a mission, sends a check.
     Your health and Devil Trigger only grow from the orbs you receive as items."""
@@ -106,4 +117,6 @@ class DMC5Options(PerGameCommonOptions):
     ex_provocation_checks: ExProvocationChecks
     dante_weapon_checks: DanteWeaponChecks
     nero_devil_items: NeroDevilItems
+    secret_mission_checks: SecretMissionChecks
+    boss_checks: BossChecks
     orb_checks: OrbChecks

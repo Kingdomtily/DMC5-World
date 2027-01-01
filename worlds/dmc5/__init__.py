@@ -1,8 +1,8 @@
 from BaseClasses import Tutorial, MultiWorld, ItemClassification
 from worlds.AutoWorld import World, WebWorld
 from .items import item_lookup, all_items, chapter_items, DMC5Item, filler_item_weights, item_groups
-from .checks import (ability_checks, can_hold_payment, ex_provocations, kill_checks, orb_checks, orb_items,
-                     weapon_checks)
+from .checks import (ability_checks, boss_checks, can_hold_payment, ex_provocations, kill_checks, orb_checks,
+                     orb_items, secret_checks, weapon_checks)
 from .options import DMC5Options
 from .regions import create_regions, location_lookup, all_locations
 from .rules import set_rules
@@ -47,6 +47,10 @@ class DMC5World(World):
             checks.update(weapon_checks)
         if self.options.orb_checks:
             checks.update(orb_checks)
+        if self.options.secret_mission_checks:
+            checks.update(secret_checks)
+        if self.options.boss_checks:
+            checks.update(boss_checks)
         return checks
 
     def get_filler_item_name(self):
@@ -56,7 +60,8 @@ class DMC5World(World):
         # The client reads these when it connects
         return self.options.as_dict("m20_unlock", "missions_required", "payments_required", "minimum_rank",
                                     "red_orb_multiplier", "enemy_kill_checks", "ability_checks",
-                                    "ex_provocation_checks", "dante_weapon_checks", "nero_devil_items", "orb_checks")
+                                    "ex_provocation_checks", "dante_weapon_checks", "nero_devil_items", "orb_checks",
+                                    "secret_mission_checks", "boss_checks")
 
     def create_payments(self, itempool):
         """Add the payments to the pool, and make room for them if there isn't enough"""
