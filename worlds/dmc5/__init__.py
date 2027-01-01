@@ -1,7 +1,7 @@
 from BaseClasses import Tutorial, MultiWorld, ItemClassification
 from worlds.AutoWorld import World, WebWorld
 from .items import item_lookup, all_items, chapter_items, DMC5Item, filler_item_weights, item_groups
-from .checks import kill_checks, weapon_checks
+from .checks import ability_checks, ex_provocations, kill_checks, weapon_checks
 from .options import DMC5Options
 from .regions import create_regions, location_lookup, all_locations
 from .rules import set_rules
@@ -37,6 +37,9 @@ class DMC5World(World):
         checks = {}
         if self.options.enemy_kill_checks:
             checks.update(kill_checks)
+        if self.options.ability_checks:
+            checks.update({name: check for name, check in ability_checks.items()
+                           if self.options.ex_provocation_checks or check.item not in ex_provocations})
         if self.options.dante_weapon_checks:
             checks.update(weapon_checks)
         return checks
@@ -46,7 +49,8 @@ class DMC5World(World):
 
     def fill_slot_data(self):
         # The client reads these when it connects
-        return self.options.as_dict("minimum_rank", "red_orb_multiplier", "enemy_kill_checks", "dante_weapon_checks")
+        return self.options.as_dict("minimum_rank", "red_orb_multiplier", "enemy_kill_checks", "ability_checks",
+                                    "ex_provocation_checks", "dante_weapon_checks")
 
     def create_items(self):
         itempool = []

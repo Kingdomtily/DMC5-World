@@ -30,6 +30,16 @@ class EnemyKillChecks(Toggle):
     display_name = "Enemy Kill Checks"
 
 
+class AbilityChecks(DefaultOnToggle):
+    """Buying an ability in the shop sends a check. The ability itself is an item someone has to find."""
+    display_name = "Ability Checks"
+
+
+class ExProvocationChecks(Toggle):
+    """Also include the three EX Provocations, which cost 3,000,000 red orbs each. Needs Ability Checks."""
+    display_name = "EX Provocation Checks"
+
+
 class DanteWeaponChecks(DefaultOnToggle):
     """Clearing the mission where Dante earns a weapon sends a check. The weapon itself is an item."""
     display_name = "Dante Weapon Checks"
@@ -40,4 +50,6 @@ class DMC5Options(PerGameCommonOptions):
     minimum_rank: MinimumRank
     red_orb_multiplier: RedOrbMultiplier
     enemy_kill_checks: EnemyKillChecks
+    ability_checks: AbilityChecks
+    ex_provocation_checks: ExProvocationChecks
     dante_weapon_checks: DanteWeaponChecks

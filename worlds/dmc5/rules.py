@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 from .names import locations, items
-from worlds.generic.Rules import set_rule
+from worlds.generic.Rules import add_rule, set_rule
 
 if TYPE_CHECKING:
     from BaseClasses import CollectionState
@@ -14,7 +14,7 @@ def can_access_nero(state: "CollectionState", player: int):
 
 
 def can_access_v(state: "CollectionState", player: int):
-    return state.has_any([locations.chapter4, locations.chapter5, locations.chapter17, locations.chapter9,
+    return state.has_any([locations.chapter4, locations.chapter5, items.chapter7, locations.chapter9,
                           items.chapter13, locations.chapter14], player)
 
 
@@ -29,10 +29,17 @@ def can_access_vergil(state: "CollectionState", player: int):
 
 
 def set_extra_rules(world: "DMC5World"):
+    player = world.player
     for name, check in world.get_enabled_checks().items():
         location = world.get_location(name)
+        # Without weapon checks, the game hands out the weapons by itself
+        weapon = check.weapon if world.options.dante_weapon_checks else None
+        if check.access:
+            add_rule(location, lambda state, access=check.access: access(state, player))
+        if weapon:
+            add_rule(location, lambda state, weapon=weapon: state.has(weapon, player))
         if check.region == "Menu":
-            # Many kills take a lot of time, so nothing that opens up more of the game is put there
+            # Kills and shop checks take a lot of time, so nothing that opens up more of the game is put there
             location.item_rule = lambda item: not item.advancement
 
 
