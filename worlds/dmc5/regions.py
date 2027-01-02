@@ -1,5 +1,5 @@
 from BaseClasses import Region, Location, ItemClassification
-from typing import Optional, NamedTuple, Dict, Tuple, Callable, TYPE_CHECKING
+from typing import Dict, NamedTuple, Optional, TYPE_CHECKING
 from .names import locations, regions, items
 from .items import DMC5Item
 from .checks import extra_checks
@@ -15,23 +15,17 @@ class DMC5Region(Region):
 
 class DMC5Location(Location):
     game = "Devil May Cry 5"
-    cost: Optional[int] = None
-
-    def __init__(self, player: int, name: str, address: Optional[int], parent: Optional[Region]):
-        super().__init__(player, name, address, parent)
-        self.cost = None
 
 
 class LocationData(NamedTuple):
     code: Optional[int]
     vergil: bool = False
-    shop: bool = False
     event_item: Optional[str] = None
 
 
 class RegionData(NamedTuple):
     locations: Dict[str, LocationData]
-    required_item: Optional[str] = None,
+    required_item: Optional[str] = None
     vergil: Optional[bool] = None
 
 
@@ -119,23 +113,14 @@ chapter_regions: Dict[str, RegionData] = {
         locations.chapter19: LocationData(23),
     }, locations.chapter19, False),
     regions.chapter19v: RegionData({
-        locations.chapter19v: LocationData(None, True, False, "Victory against Dante"),
+        locations.chapter19v: LocationData(None, True, "Victory against Dante"),
     }, None, True),
     regions.chapter20: RegionData({
-        locations.chapter20: LocationData(None, False, False, "Victory against Vergil"),
+        locations.chapter20: LocationData(None, False, "Victory against Vergil"),
     }, None, False),
 }
 
-shop_regions = {
-
-}
-
-all_regions: Dict[str, RegionData] = {
-    **chapter_regions,
-    **shop_regions
-}
-
-all_locations: Dict[str, LocationData] = {loc_name: location for region_name, region in all_regions.items()
+all_locations: Dict[str, LocationData] = {loc_name: location for region in chapter_regions.values()
                                           for loc_name, location in region.locations.items()}
 
 location_lookup: Dict[str, int] = {
@@ -148,19 +133,15 @@ def create_regions(world: "DMC5World"):
     menu = DMC5Region("Menu", world.player, world.multiworld)
     my_regions = [menu]
     for name, region in chapter_regions.items():
-        if region.vergil is True and True:  # world.options.mode in [GameMode.option_classic, GameMode.option_all]
-            continue
-        elif region.vergil is False and False:  # world.options.mode in [GameMode.option_vergil, GameMode.option_all]
+        if region.vergil:
             continue
         new_region = DMC5Region(name, world.player, world.multiworld)
-        new_region.add_locations({loc_name: loc.code for loc_name, loc in region.locations.items()
-                                  if not loc.vergil and True  # world.options.mode in [GameMode.option_classic, GameMode.option_all]
-                                  or loc.vergil and False  # world.options.mode in [GameMode.option_vergil, GameMode.option_all]
-                                  }, DMC5Location)
+        new_region.add_locations({loc_name: loc.code for loc_name, loc in region.locations.items() if not loc.vergil},
+                                 DMC5Location)
         for location in new_region.locations:
-            if region.locations[location.name].event_item:
-                location.place_locked_item(DMC5Item(region.locations[location.name].event_item,
-                                                    ItemClassification.progression, None, world.player))
+            event_item = region.locations[location.name].event_item
+            if event_item:
+                location.place_locked_item(DMC5Item(event_item, ItemClassification.progression, None, world.player))
 
         entrance = menu.connect(new_region)
         if region.required_item:

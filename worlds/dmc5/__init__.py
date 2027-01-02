@@ -1,17 +1,37 @@
-from BaseClasses import Tutorial, MultiWorld, ItemClassification
-from worlds.AutoWorld import World, WebWorld
-from .items import item_lookup, all_items, chapter_items, DMC5Item, filler_item_weights, item_groups
+from BaseClasses import ItemClassification, Tutorial
+from Options import OptionError
+from worlds.AutoWorld import WebWorld, World
+from worlds.LauncherComponents import Component, Type, components, launch
+
 from .checks import (ability_checks, boss_checks, can_hold_payment, ex_provocations, kill_checks, orb_checks,
                      orb_items, secret_checks, weapon_checks)
-from .options import DMC5Options
-from .regions import create_regions, location_lookup, all_locations
-from .rules import set_rules
+from .items import DMC5Item, all_items, chapter_items, filler_item_weights, item_groups, item_lookup
 from .names import items
-from Options import OptionError
+from .options import DMC5Options
+from .regions import create_regions, location_lookup
+from .rules import set_rules
+
+
+def launch_client(*args: str) -> None:
+    from .launcher import run
+    launch(run, name="DMC5 Client", args=args)
+
+
+components.append(Component("DMC5 Client", func=launch_client, component_type=Type.CLIENT,
+                            game_name="Devil May Cry 5", supports_uri=True,
+                            description="Install the Devil May Cry 5 mod and play your seed."))
 
 
 class DMC5WebWorld(WebWorld):
     theme = "stone"
+    tutorials = [Tutorial(
+        "Multiworld Setup Guide",
+        "How to install the Devil May Cry 5 mod and play with Archipelago.",
+        "English",
+        "setup_en.md",
+        "setup/en",
+        ["Kingdomtily"]
+    )]
 
 
 class DMC5World(World):
@@ -26,7 +46,7 @@ class DMC5World(World):
     def create_item(self, name: str):
         if name not in all_items:
             raise OptionError(f"{name} is not a valid item name for Devil May Cry 5")
-        item = all_items.get(name)
+        item = all_items[name]
         classification = ItemClassification.filler
         if item.progression:
             classification |= ItemClassification.progression
@@ -54,28 +74,28 @@ class DMC5World(World):
         return checks
 
     def get_filler_item_name(self):
-        return self.random.choices(list(filler_item_weights.keys()), list(filler_item_weights.values()))[0]
+        return self.random.choices(list(filler_item_weights), list(filler_item_weights.values()))[0]
 
     def fill_slot_data(self):
-        # The client reads these when it connects
-        return self.options.as_dict("m20_unlock", "missions_required", "payments_required", "minimum_rank",
-                                    "red_orb_multiplier", "enemy_kill_checks", "ability_checks",
-                                    "ex_provocation_checks", "dante_weapon_checks", "nero_devil_items", "orb_checks",
-                                    "secret_mission_checks", "boss_checks")
+        slot_data = self.options.as_dict("m20_unlock", "missions_required", "payments_required", "minimum_rank",
+                                         "red_orb_multiplier", "enemy_kill_checks", "ability_checks",
+                                         "ex_provocation_checks", "dante_weapon_checks", "nero_devil_items",
+                                         "orb_checks", "secret_mission_checks", "boss_checks")
+        slot_data["mod_version"] = self.world_version.as_simple_string()
+        return slot_data
 
     def create_payments(self, itempool):
-        """Add the payments to the pool, and make room for them if there isn't enough"""
+        """Add the payments, and make room for them if needed"""
         required = self.options.payments_required.value
         amount = max(required, self.options.payments_in_pool.value)
         locations = self.multiworld.get_unfilled_locations(self.player)
         free = len(locations) - len(itempool)
-        # Shards leave in groups of four, so that the rest still makes whole orbs
+        # Four shards make one orb
         shards = [item for item in itempool if item.name == items.blue_orb_shard]
         while free < amount and len(shards) >= 4:
             for _ in range(4):
                 itempool.remove(shards.pop())
             free += 4
-        # Some checks can't hold a payment, and the missions and weapons need places too
         blocked = sum(not can_hold_payment(check) for check in self.get_enabled_checks().values())
         places = len(locations) - blocked - sum(item.advancement for item in itempool)
         amount = min(amount, free, places)
@@ -85,17 +105,10 @@ class DMC5World(World):
         itempool.extend(self.create_item(items.child_support) for _ in range(amount))
 
     def create_items(self):
-        itempool = []
-        if True: # self.options.mode in [GameMode.option_classic, GameMode.option_all]:
-            first_chapter_options = []
-            for name in chapter_items.keys():
-                if name != "M20: True Power (Nero)":
-                    first_chapter_options.append(name)
-            first_chapter = self.random.choice(list(first_chapter_options))
-            itempool.extend(self.create_item(name) for name in chapter_items if name != first_chapter and
-                            (name not in all_locations or not all_locations[name].event_item))
-            self.multiworld.push_precollected(self.create_item(first_chapter))
-        # These items go in the pool once for each check they were taken from
+        missions = [name for name, item in chapter_items.items() if item.code]
+        first_mission = self.random.choice(missions)
+        self.multiworld.push_precollected(self.create_item(first_mission))
+        itempool = [self.create_item(name) for name in missions if name != first_mission]
         itempool.extend(self.create_item(check.item) for check in self.get_enabled_checks().values() if check.item)
         if self.options.orb_checks:
             itempool.extend(self.create_item(name) for name, amount in orb_items.items() for _ in range(amount))
@@ -103,10 +116,8 @@ class DMC5World(World):
             itempool += [self.create_item(items.nero_devil_trigger), self.create_item(items.nero_devil_bringer)]
         if self.options.m20_unlock == "payments":
             self.create_payments(itempool)
-        filler_items = len(list(self.multiworld.get_unfilled_locations(self.player))) - len(itempool)
-        itempool.extend(self.create_item(name) for name in self.random.choices(list(filler_item_weights.keys()),
-                                                                               list(filler_item_weights.values()),
-                                                                               k=filler_items))
+        filler = len(self.multiworld.get_unfilled_locations(self.player)) - len(itempool)
+        itempool.extend(self.create_filler() for _ in range(filler))
         self.multiworld.itempool.extend(itempool)
 
     create_regions = create_regions

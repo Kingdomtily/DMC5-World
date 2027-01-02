@@ -4,10 +4,9 @@ from Options import Choice, DefaultOnToggle, PerGameCommonOptions, Range, Toggle
 
 
 class MinimumRank(Choice):
-    """The lowest total mission rank that sends a mission's check.
-    With "any", clearing the mission is enough. If your rank is too low, play the mission again."""
+    """The lowest rank that sends a mission's check. If your rank is too low, play the mission again."""
     display_name = "Minimum Rank"
-    # The numbers are the game's own rank numbers (app.ResultControl.RankType): lower is better.
+    # app.ResultControl.RankType
     option_any = 5
     option_c = 4
     option_b = 3
@@ -18,7 +17,7 @@ class MinimumRank(Choice):
 
 
 class RedOrbMultiplier(Range):
-    """How many red orbs you get, in percent. 100 is the normal amount, 250 is two and a half times as much."""
+    """How many red orbs you get, in percent. 100 is normal, 250 is two and a half times as much."""
     display_name = "Red Orb Multiplier"
     range_start = 100
     range_end = 1000
@@ -46,8 +45,8 @@ class DanteWeaponChecks(DefaultOnToggle):
 
 
 class NeroDevilItems(DefaultOnToggle):
-    """Nero's Devil Trigger and his Devil Bringer are items. Otherwise he only gets them by clearing M20, like normal.
-    In M20 itself he always has both, because the story gives them to him there."""
+    """Nero's Devil Trigger and Devil Bringer are items. Otherwise he gets them by clearing M20, like normal.
+    He always has both in M20."""
     display_name = "Nero Devil Trigger and Devil Bringer"
 
 
@@ -57,8 +56,7 @@ class SecretMissionChecks(DefaultOnToggle):
 
 
 class BossChecks(DefaultOnToggle):
-    """Defeating each boss is a check, whatever your rank. The Goliath, Cavaliere Angelo and Artemis rematches
-    in M14 count separately."""
+    """Defeating each boss is a check, at any rank. The rematches in M14 count separately."""
     display_name = "Boss Checks"
 
 
@@ -69,9 +67,9 @@ class OrbChecks(DefaultOnToggle):
 
 
 class M20Unlock(Choice):
-    """What opens M20. Clearing M20 wins the game.
-    Missions: clear enough other missions. See Missions Required.
-    Payments: find enough of Vergil's Child Support Payments, which are items. See Payments Required."""
+    """What opens M20, the goal.
+    Missions: clear enough other missions.
+    Payments: find enough of Vergil's Child Support Payments."""
     display_name = "M20 Unlock"
     option_missions = 0
     option_payments = 1
@@ -79,8 +77,7 @@ class M20Unlock(Choice):
 
 
 class MissionsRequired(Range):
-    """How many of the 20 other missions (the Prologue and M1 to M19) you have to clear before M20 opens.
-    Clearing M20 wins the game. A clear counts at any rank, even below the Minimum Rank."""
+    """How many of the 20 other missions you have to clear to open M20, at any rank."""
     display_name = "Missions Required"
     range_start = 1
     range_end = 20
@@ -96,8 +93,8 @@ class PaymentsRequired(Range):
 
 
 class PaymentsInPool(Range):
-    """How many payments exist. There are always at least as many as Payments Required.
-    They take the place of red orbs first. If that isn't enough, some Blue Orb Shards make room too."""
+    """How many payments exist, and never fewer than Payments Required.
+    They replace red orbs first, then some Blue Orb Shards."""
     display_name = "Payments in Pool"
     range_start = 1
     range_end = 40

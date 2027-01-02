@@ -149,7 +149,6 @@ dante_upgrades: dict[str, ItemData] = {
     items.dante_quadruple_s: ItemData(265, False, True),
 }
 
-# The codes are the game's skill numbers, checked against what the shop sells
 v_upgrades: dict[str, ItemData] = {
     items.v_speed: ItemData(301, False, True),
     items.v_enemy_step: ItemData(302, False, True),
@@ -178,10 +177,6 @@ v_upgrades: dict[str, ItemData] = {
     items.v_royal_fork: ItemData(342, False, True),
 }
 
-vergil_upgrades: dict[str, ItemData] = {
-
-}
-
 misc_items: dict[str, ItemData] = {
     items.red_orb: ItemData(800, False, False),
     items.gold_orb: ItemData(801, False, False),
@@ -189,7 +184,6 @@ misc_items: dict[str, ItemData] = {
     items.purple_orb: ItemData(803, False, True),
     items.blue_orb_shard: ItemData(804, False, True),
     items.blue_orb: ItemData(805, False, True),
-    items.nidhogg_hatchling: ItemData(806, True, False),
     items.child_support: ItemData(807, True, False),
 }
 
@@ -213,9 +207,8 @@ item_lookup = {key: data.code for key, data in all_items.items() if data.code}
 item_groups = {
     "Chapters": {name for name in chapter_items if chapter_items[name].code},
     "Vergil Chapters": {name for name in vergil_chapter_items if vergil_chapter_items[name].code},
-    "Nero Upgrades": {name for name in nero_upgrades},
-    "Dante Weapons": {name for name in dante_weapons},
-    "Dante Upgrades": {name for name in dante_upgrades},
-    "V Upgrades": {name for name in v_upgrades},
-    "Vergil Upgrades": {name for name in vergil_upgrades},
+    "Nero Upgrades": set(nero_upgrades),
+    "Dante Weapons": set(dante_weapons),
+    "Dante Upgrades": set(dante_upgrades),
+    "V Upgrades": set(v_upgrades),
 }

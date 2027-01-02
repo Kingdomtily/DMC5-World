@@ -24,51 +24,29 @@ def can_access_dante(state: "CollectionState", player: int):
                           locations.chapter19], player)
 
 
-def can_access_vergil(state: "CollectionState", player: int):
-    return state.has_group("Vergil Chapters", player)
-
-
 def set_extra_rules(world: "DMC5World"):
-    from .checks import can_hold_payment  # checks.py imports this file, so this can't be at the top
+    from .checks import can_hold_payment  # checks.py imports this file
     player = world.player
     for name, check in world.get_enabled_checks().items():
         location = world.get_location(name)
-        # Without weapon checks, the game hands out the weapons by itself
         weapon = check.weapon if world.options.dante_weapon_checks else None
         if check.access:
             add_rule(location, lambda state, access=check.access: access(state, player))
         if weapon:
             add_rule(location, lambda state, weapon=weapon: state.has(weapon, player))
         if check.region == "Menu":
-            # Kills and shop checks take a lot of time, so nothing that opens up more of the game is put there
-            # Payments are the exception, because there may be too many for the missions alone
+            # No progression behind grinding, except payments
             payment = items.child_support if can_hold_payment(check) else None
             location.item_rule = lambda item, payment=payment: not item.advancement or item.name == payment
 
 
 def set_rules(world: "DMC5World"):
-    # Goal Completion
     player = world.player
-
-    if True:  # self.options.mode == GameMode.option_classic:
-        world.multiworld.completion_condition[player] = lambda state: state.has("Victory against Vergil",
-                                                                                      world.player)
-    elif False:  # self.options.mode == GameMode.option_vergil:
-        world.multiworld.completion_condition[player] = lambda state: state.has("Victory against Dante",
-                                                                                      world.player)
+    world.multiworld.completion_condition[player] = lambda state: state.has("Victory against Vergil", player)
+    if world.options.m20_unlock == "payments":
+        set_rule(world.get_location(locations.chapter20),
+                 lambda state: state.has(items.child_support, player, world.options.payments_required.value))
     else:
-        world.multiworld.completion_condition[player] = lambda state: state.has_all(["Victory against Vergil",
-                                                                                           "Victory against Dante"],
-                                                                                          world.player)
-    if True:  # self.options.mode in [GameMode.option_classic, GameMode.option_all]:
-        if world.options.m20_unlock == "payments":
-            set_rule(world.get_location(locations.chapter20),
-                     lambda state: state.has(items.child_support, player, world.options.payments_required.value))
-        else:
-            # Having a mission means you can clear it
-            set_rule(world.get_location(locations.chapter20),
-                     lambda state: state.has_group_unique("Chapters", player, world.options.missions_required.value))
-    if False:  # self.options.mode in [GameMode.option_vergil, GameMode.option_all]:
-        set_rule(world.get_location(locations.chapter19v), lambda state: state.has_group_unique("Vergil Chapters",
-                                                                                               world.player, 19))
+        set_rule(world.get_location(locations.chapter20),
+                 lambda state: state.has_group_unique("Chapters", player, world.options.missions_required.value))
     set_extra_rules(world)
